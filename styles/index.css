@@ -348,3 +348,79 @@ body {
         transform: translateY(-1.5px);
     }
 }
+
+
+
+
+
+
+
+/* sidebar */
+
+#sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+}
+
+#menu {
+    box-sizing: border-box;
+    width: 260px;
+    height: 100vh;
+    padding: 24px;
+    color: #1e293b;
+    background: white;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+    transition: transform 0.3s;
+}
+
+#menu h2 {
+    margin: 0 0 16px;
+    color: #b33939;
+}
+
+.project,
+.toggle {
+    padding: 10px 14px;
+    color: #1e293b;
+    background: #f1f5f9;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.project {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    text-align: left;
+}
+
+.project:hover,
+.toggle:hover {
+    background: #e2e8f0;
+}
+
+.toggle {
+    position: absolute;
+    bottom: 20px;
+    left: 16px;
+    width: 228px;
+    padding: 10px;
+    color: white;
+    background-color: lightcoral;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#sidebar.hide .toggle {
+    left: 8px;
+    width: 70px;
+}
+
+#sidebar.hide #menu {
+    transform: translateX(-100%);
+}
