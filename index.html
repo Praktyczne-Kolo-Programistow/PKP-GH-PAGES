@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PKP</title>
+</head>
+
+<body>
+    <div></div>
+</body>
+
+</html>
+
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animowana Ciuchcia Parowa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600&display=swap');
+
+        :root {
+            --loco-color: #272c35;
+            --loco-accent: #b33939;
+            --brass-color: #e58e26;
+            --gold-glow: rgba(255, 215, 0, 0.4);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background: #0b1021;
+            user-select: none;
+        }
+
+        /* ================= TŁO I SCENERIA ================= */
+        .sky {
+            background: radial-gradient(circle at 75% 20%, #1e2947 0%, #0c1023 60%, #05070f 100%);
+        }
+
+        .stars {
+            background-image:
+                radial-gradient(1.5px 1.5px at 40px 60px, #ffffff, rgba(0, 0, 0, 0)),
+                radial-gradient(1.5px 1.5px at 120px 140px, #fbc531, rgba(0, 0, 0, 0)),
+                radial-gradient(2px 2px at 280px 70px, #ffffff, rgba(0, 0, 0, 0)),
+                radial-gradient(1px 1px at 390px 180px, #dcdde1, rgba(0, 0, 0, 0)),
+                radial-gradient(2px 2px at 560px 45px, #f5f6fa, rgba(0, 0, 0, 0)),
+                radial-gradient(1.5px 1.5px at 720px 120px, #fbc531, rgba(0, 0, 0, 0)),
+                radial-gradient(2px 2px at 900px 80px, #ffffff, rgba(0, 0, 0, 0)),
+                radial-gradient(1px 1px at 1100px 160px, #f5f6fa, rgba(0, 0, 0, 0));
+            background-repeat: repeat;
+            background-size: 1100px 300px;
+        }
+
+        /* Płynna paralaksa dla gór */
+        .mountains-back {
+            background: linear-gradient(180deg, transparent 0%, #151d38 80%, #10162a 100%);
+            clip-path: polygon(0% 100%, 0% 60%, 15% 40%, 30% 65%, 48% 30%, 65% 55%, 82% 25%, 100% 60%, 100% 100%);
+        }
+
+        .mountains-front {
+            background: linear-gradient(180deg, transparent 0%, #0c1224 85%, #080c18 100%);
+            clip-path: polygon(0% 100%, 0% 70%, 12% 50%, 26% 80%, 42% 45%, 60% 75%, 78% 50%, 92% 70%, 100% 55%, 100% 100%);
+        }
+
+        /* ================= TORY I LINIE ================= */
+        .track-bed {
+            background: linear-gradient(180deg, #2c3e50 0%, #18212e 100%);
+        }
+
+        .rail-ties {
+            background: repeating-linear-gradient(90deg,
+                    #341f17 0px,
+                    #341f17 18px,
+                    transparent 18px,
+                    transparent 36px);
+        }
+
+        /* ================= GŁÓWNA ANIMACJA POCIĄGU ================= */
+        /* 
+      Wyjeżdża z lewej (-650px) poza ekran, przejeżdża przez cały ekran w prawo (100vw + 100px), 
+      po czym pętla wraca od lewej.
+    */
+        .train-container {
+            position: absolute;
+            bottom: 24px;
+            left: 0;
+            width: 620px;
+            height: 220px;
+            cursor: pointer;
+            transform: translateX(-650px);
+            animation: driveTrain 15s linear infinite;
+            z-index: 30;
+            will-change: transform;
+        }
+
+        @keyframes driveTrain {
+            0% {
+                transform: translateX(-650px);
+            }
+
+            100% {
+                transform: translateX(calc(100vw + 100px));
+            }
+        }
+
+        /* ================= KOŁA I WIĄZARY ================= */
+        .wheel {
+            border-radius: 50%;
+            border: 4px solid #718093;
+            background: radial-gradient(circle, #2f3640 40%, #1e272e 100%);
+            position: relative;
+            animation: rotateWheels 1.2s linear infinite;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.6);
+        }
+
+        .wheel::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 14px;
+            height: 14px;
+            background: #dcdde1;
+            border: 2px solid #2f3640;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+        }
+
+        /* Szprychy */
+        .wheel::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                repeating-conic-gradient(from 0deg,
+                    #718093 0deg 8deg,
+                    transparent 8deg 45deg);
+            border-radius: 50%;
+        }
+
+        @keyframes rotateWheels {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Wiązary / drąg łączący koła */
+        .piston-rod {
+            position: absolute;
+            bottom: 30px;
+            left: 385px;
+            width: 155px;
+            height: 8px;
+            background: #718093;
+            border: 1px solid #2f3640;
+            border-radius: 4px;
+            transform-origin: 20px center;
+            animation: rodOscillate 1.2s linear infinite;
+            z-index: 5;
+        }
+
+        @keyframes rodOscillate {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            25% {
+                transform: translateY(6px) rotate(4deg);
+            }
+
+            50% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            75% {
+                transform: translateY(-6px) rotate(-4deg);
+            }
+
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+        }
+
+        /* ================= REFLEKTOR ZE ŚWIATŁEM ================= */
+        .headlight-beam {
+            position: absolute;
+            right: -240px;
+            top: 60px;
+            width: 250px;
+            height: 100px;
+            background: linear-gradient(90deg, rgba(254, 211, 48, 0.75) 0%, rgba(254, 211, 48, 0.3) 40%, rgba(254, 211, 48, 0) 100%);
+            clip-path: polygon(0% 40%, 100% 0%, 100% 100%, 0% 60%);
+            pointer-events: none;
+            filter: blur(2px);
+        }
+
+        /* ================= SYSTEM PARY I DYMU ================= */
+        .smoke-puff {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(245, 246, 250, 0.8) 0%, rgba(220, 221, 225, 0.4) 60%, rgba(255, 255, 255, 0) 90%);
+            pointer-events: none;
+            opacity: 0;
+            filter: blur(3px);
+        }
+
+        /* Domyślny, spokojny dym w czasie jazdy */
+        .normal-smoke .smoke-puff:nth-child(1) {
+            top: 15px;
+            right: 85px;
+            width: 22px;
+            height: 22px;
+            animation: normalSmoke 2s infinite ease-out;
+        }
+
+        .normal-smoke .smoke-puff:nth-child(2) {
+            top: 15px;
+            right: 85px;
+            width: 26px;
+            height: 26px;
+            animation: normalSmoke 2s infinite ease-out 0.6s;
+        }
+
+        .normal-smoke .smoke-puff:nth-child(3) {
+            top: 15px;
+            right: 85px;
+            width: 30px;
+            height: 30px;
+            animation: normalSmoke 2s infinite ease-out 1.3s;
+        }
+
+        @keyframes normalSmoke {
+            0% {
+                transform: translate(0, 0) scale(0.6);
+                opacity: 0.8;
+            }
+
+            50% {
+                transform: translate(-50px, -45px) scale(1.6);
+                opacity: 0.5;
+            }
+
+            100% {
+                transform: translate(-120px, -85px) scale(2.8);
+                opacity: 0;
+            }
+        }
+
+        /* Gwałtowny, gęsty dym / para podczas gwałtownego hamowania (pojawia się na :hover) */
+        .brake-smoke .smoke-puff {
+            display: none;
+        }
+
+        /* ================= REAKCJA NA NAJECHANIE MYSZKĄ (:HOVER) ================= */
+        /* 
+      1. Ciuchcia natychmiast zatrzymuje się dokładnie tam, gdzie jest (play-state: paused).
+      2. Koła i wiązary zatrzymują obrót w aktualnym kącie.
+      3. Uruchamia się gęsty, dynamiczny kłąb pary/dymu hamowania.
+    */
+        .train-container:hover {
+            animation-play-state: paused !important;
+        }
+
+        .train-container:hover .wheel {
+            animation-play-state: paused !important;
+        }
+
+        .train-container:hover .piston-rod {
+            animation-play-state: paused !important;
+        }
+
+        .train-container:hover .normal-smoke {
+            display: none;
+        }
+
+        .train-container:hover .brake-smoke .smoke-puff {
+            display: block;
+        }
+
+        /* Animacja kłębów dymu hamowania */
+        .train-container:hover .brake-smoke .smoke-puff:nth-child(1) {
+            top: 0px;
+            right: 75px;
+            width: 40px;
+            height: 40px;
+            animation: brakeSteam 0.9s infinite cubic-bezier(0.1, 0.8, 0.3, 1);
+        }
+
+        .train-container:hover .brake-smoke .smoke-puff:nth-child(2) {
+            top: 10px;
+            right: 70px;
+            width: 50px;
+            height: 50px;
+            animation: brakeSteam 1.1s infinite cubic-bezier(0.1, 0.8, 0.3, 1) 0.18s;
+        }
+
+        .train-container:hover .brake-smoke .smoke-puff:nth-child(3) {
+            top: -10px;
+            right: 85px;
+            width: 60px;
+            height: 60px;
+            animation: brakeSteam 1.3s infinite cubic-bezier(0.1, 0.8, 0.3, 1) 0.35s;
+        }
+
+        .train-container:hover .brake-smoke .smoke-puff:nth-child(4) {
+            top: -5px;
+            right: 65px;
+            width: 70px;
+            height: 70px;
+            animation: brakeSteam 1.4s infinite cubic-bezier(0.1, 0.8, 0.3, 1) 0.55s;
+        }
+
+        .train-container:hover .brake-smoke .smoke-puff:nth-child(5) {
+            top: 5px;
+            right: 90px;
+            width: 65px;
+            height: 65px;
+            animation: brakeSteam 1.2s infinite cubic-bezier(0.1, 0.8, 0.3, 1) 0.75s;
+        }
+
+        /* Para z kół i cylindra hamulców */
+        .train-container:hover .brake-steam-wheels {
+            opacity: 0.9 !important;
+        }
+
+        @keyframes brakeSteam {
+            0% {
+                transform: translate(0, 15px) scale(0.4);
+                opacity: 0.95;
+                background: radial-gradient(circle, #ffffff 0%, #dfe4ea 70%, transparent 100%);
+            }
+
+            50% {
+                transform: translate(-10px, -70px) scale(1.8);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: translate(-25px, -150px) scale(3.2);
+                opacity: 0;
+            }
+        }
+
+        /* Efekt delikatnego kołysania kabiny podczas jazdy */
+        .cabin-sway {
+            animation: trainChug 0.3s ease-in-out infinite alternate;
+        }
+
+        .train-container:hover .cabin-sway {
+            animation-play-state: paused;
+        }
+
+        @keyframes trainChug {
+            0% {
+                transform: translateY(0px);
+            }
+
+            100% {
+                transform: translateY(-1.5px);
+            }
+        }
+    </style>
+</head>
+
+<body class="w-screen h-screen relative overflow-hidden select-none">
+
+    <!-- ================= SCENERIA NOCNA ================= -->
+    <div class="sky absolute inset-0 z-0">
+        <div class="stars absolute inset-0 opacity-70"></div>
+
+        <!-- Księżyc z miękkim blaskiem -->
+        <div
+            class="absolute top-10 right-28 w-24 h-24 rounded-full bg-amber-100 shadow-[0_0_50px_rgba(254,243,199,0.45)] flex items-center justify-center">
+            <div class="w-20 h-20 rounded-full bg-amber-50 relative overflow-hidden">
+                <div class="absolute w-6 h-6 rounded-full bg-amber-200/40 top-3 left-4"></div>
+                <div class="absolute w-8 h-8 rounded-full bg-amber-200/30 bottom-2 right-4"></div>
+            </div>
+        </div>
+
+        <!-- Warstwy gór -->
+        <div class="mountains-back absolute bottom-24 w-full h-72 opacity-60"></div>
+        <div class="mountains-front absolute bottom-24 w-full h-48 opacity-90"></div>
+    </div>
+
+    <!-- Nagłówek i Instrukcja -->
+    <div class="absolute top-8 left-8 z-40 text-slate-100 max-w-sm pointer-events-none">
+        <h1 class="text-2xl font-bold tracking-wider font-['Cinzel'] text-amber-300 drop-shadow-md">Ekspres Północny
+        </h1>
+        <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+            Najedź kursorem na lokomotywę, aby <span class="text-amber-400 font-semibold">zatrzymać skład i wypuścić
+                parę</span>. Zdejmij kursor, aby pociąg ruszył dalej z tego samego miejsca.
+        </p>
+        <div
+            class="mt-3 inline-flex items-center gap-2 px-3 py-1 bg-slate-900/60 backdrop-blur-md rounded-full border border-slate-700/60 text-[11px] text-amber-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Pętla nieskończona: CSS Animation
+        </div>
+    </div>
+
+    <!-- ================= TORY KOLEJOWE ================= -->
+    <div class="absolute bottom-0 w-full h-24 z-20 flex flex-col justify-end">
+        <!-- Podkład i tłuczeń -->
+        <div class="track-bed w-full h-12 relative border-t-2 border-slate-600/50">
+            <!-- Podkłady drewniane -->
+            <div class="rail-ties absolute top-0 w-full h-5"></div>
+            <!-- Górna szyna stalowa -->
+            <div
+                class="absolute top-2 w-full h-2 bg-gradient-to-r from-slate-300 via-slate-100 to-slate-400 shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
+            </div>
+            <!-- Dolna szyna profilowa -->
+            <div class="absolute top-4 w-full h-1 bg-slate-800"></div>
+        </div>
+    </div>
+
+    <!-- ================= CIUCHCIA (POCIĄG + WAGON) ================= -->
+    <div class="train-container" id="train">
+        <div class="cabin-sway relative w-full h-full">
+
+            <!-- ===== KŁĘBY DYMU Z KOMINA ===== -->
+            <!-- Spokojny dym podczas ciągłej jazdy -->
+            <div class="normal-smoke">
+                <div class="smoke-puff"></div>
+                <div class="smoke-puff"></div>
+                <div class="smoke-puff"></div>
+            </div>
+
+            <!-- Gęsty dym i para hamowania (pojawia się przy hover) -->
+            <div class="brake-smoke">
+                <div class="smoke-puff"></div>
+                <div class="smoke-puff"></div>
+                <div class="smoke-puff"></div>
+                <div class="smoke-puff"></div>
+                <div class="smoke-puff"></div>
+            </div>
+
+            <!-- Para przy hamulcach kół -->
+            <div
+                class="brake-steam-wheels absolute bottom-5 right-20 w-48 h-8 rounded-full bg-white/40 blur-md pointer-events-none opacity-0 transition-opacity duration-300">
+            </div>
+
+            <!-- ================= 1. WAGON TOWAROWO-WĘGLOWY (TENDER) ================= -->
+            <div class="absolute bottom-6 left-6 w-56 h-28">
+                <!-- Bryła węgla / skrzynia -->
+                <div class="absolute top-8 left-0 w-52 h-16 bg-[#1e272e] rounded-t-sm border-t-2 border-slate-700">
+                    <!-- Kupa węgla -->
+                    <div class="absolute -top-4 left-4 w-44 h-5 bg-[#0a0d11] rounded-t-full"></div>
+                    <!-- Deski / żebra wagonu -->
+                    <div class="w-full h-full flex justify-between px-4 py-1 opacity-20">
+                        <div class="w-1 h-full bg-white"></div>
+                        <div class="w-1 h-full bg-white"></div>
+                        <div class="w-1 h-full bg-white"></div>
+                        <div class="w-1 h-full bg-white"></div>
+                    </div>
+                </div>
+
+                <!-- Sprzęg / hak łączący wagon z lokomotywą -->
+                <div class="absolute bottom-4 right-0 w-8 h-3 bg-slate-700"></div>
+
+                <!-- Koła wagonu -->
+                <div class="wheel absolute -bottom-2 left-3 w-12 h-12"></div>
+                <div class="wheel absolute -bottom-2 left-18 w-12 h-12"></div>
+                <div class="wheel absolute -bottom-2 right-8 w-12 h-12"></div>
+            </div>
+
+            <!-- ================= 2. GŁÓWNA LOKOMOTYWA ================= -->
+            <div class="absolute bottom-6 left-64 w-88 h-44">
+
+                <!-- KABINA MASZYNISTY -->
+                <div
+                    class="absolute bottom-8 left-0 w-28 h-36 bg-[#272c35] rounded-tl-md border-t-2 border-l-2 border-slate-600 shadow-lg">
+                    <!-- Dach kabiny z okapem -->
+                    <div class="absolute -top-3 -left-2 w-32 h-4 bg-[#b33939] rounded-sm shadow-md"></div>
+                    <!-- Zaokrąglone okno maszynisty -->
+                    <div
+                        class="absolute top-6 left-5 w-16 h-14 bg-amber-100/90 rounded-t-full border-2 border-amber-600/80 shadow-[inset_0_0_12px_rgba(230,126,34,0.7)] flex items-center justify-center overflow-hidden">
+                        <!-- Sylwetka maszynisty -->
+                        <div class="w-6 h-9 bg-slate-800 rounded-t-md self-end mb-0 relative">
+                            <div class="w-4 h-4 bg-slate-800 rounded-full absolute -top-3 left-1"></div>
+                        </div>
+                    </div>
+                    <!-- Ozdobny mosiężny pasek -->
+                    <div class="absolute bottom-3 left-0 w-full h-2 bg-[#e58e26]"></div>
+                </div>
+
+                <!-- KOCIOŁ PAROWY (Główny walec) -->
+                <div
+                    class="absolute bottom-8 left-26 w-52 h-24 bg-gradient-to-b from-[#3d4450] via-[#272c35] to-[#1a1d24] rounded-r-md border-t border-slate-500 shadow-md">
+                    <!-- Mosiężne opaski kotła -->
+                    <div
+                        class="absolute top-0 left-12 w-2 h-full bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700">
+                    </div>
+                    <div
+                        class="absolute top-0 left-28 w-2 h-full bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700">
+                    </div>
+                    <div
+                        class="absolute top-0 left-44 w-2 h-full bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700">
+                    </div>
+
+                    <!-- Zbieralnik pary (dzwon / kopuła na kotle) -->
+                    <div class="absolute -top-6 left-16 w-8 h-7 bg-[#b33939] rounded-t-full border-t border-amber-300">
+                    </div>
+                    <div class="absolute -top-4 left-32 w-6 h-5 bg-[#e58e26] rounded-t-lg"></div>
+
+                    <!-- Tablica boczna z numerem -->
+                    <div
+                        class="absolute top-9 left-18 px-2 py-0.5 bg-amber-500 border border-amber-200 text-[10px] font-bold text-slate-900 rounded tracking-widest shadow-sm">
+                        404
+                    </div>
+                </div>
+
+                <!-- DYMNICA I KOMIN -->
+                <div class="absolute bottom-8 right-6 w-14 h-24 bg-[#1e272e] rounded-r-md">
+                    <!-- Komin główny -->
+                    <div
+                        class="absolute -top-12 left-2 w-9 h-14 bg-gradient-to-r from-[#2f3542] via-[#57606f] to-[#2f3542] rounded-t-sm border-t-2 border-amber-500">
+                        <!-- Korona komina rozszerzająca się ku górze -->
+                        <div class="absolute -top-2 -left-1 w-11 h-3 bg-[#b33939] rounded-full border border-amber-400">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ZGARNIACZ KAMIENI (Cowcatcher z przodu) -->
+                <div class="absolute bottom-2 -right-3 w-10 h-10 bg-gradient-to-tr from-slate-900 to-slate-700 clip-cowcatcher shadow-md"
+                    style="clip-path: polygon(0 0, 100% 100%, 0 100%);"></div>
+
+                <!-- REFLEKTOR PRZEDNI (Świecąca latarnia) -->
+                <div
+                    class="absolute bottom-24 -right-1 w-8 h-8 bg-amber-600 rounded-sm border border-amber-300 flex items-center justify-center shadow-lg">
+                    <div class="w-6 h-6 rounded-full bg-yellow-200 shadow-[0_0_20px_#fbc531]"></div>
+                    <!-- Snop światła rzucany przed pociąg -->
+                    <div class="headlight-beam"></div>
+                </div>
+
+                <!-- CYLINDER PAROWY PRZEDNI -->
+                <div class="absolute bottom-4 right-10 w-16 h-8 bg-[#2f3640] rounded border border-slate-500 z-10">
+                </div>
+
+                <!-- ================= KOŁA NAPĘDOWE LOKOMOTYWY ================= -->
+                <!-- Dwa małe przednie koła toczne -->
+                <div class="wheel absolute -bottom-3 right-0 w-9 h-9"></div>
+                <div class="wheel absolute -bottom-3 right-10 w-9 h-9"></div>
+
+                <!-- Trzy potężne koła napędowe połączone wiązarem -->
+                <div class="wheel absolute -bottom-5 left-4 w-18 h-18 z-0" style="width: 72px; height: 72px;"></div>
+                <div class="wheel absolute -bottom-5 left-24 w-18 h-18 z-0" style="width: 72px; height: 72px;"></div>
+                <div class="wheel absolute -bottom-5 left-44 w-18 h-18 z-0" style="width: 72px; height: 72px;"></div>
+
+                <!-- Belka wiązarowa łącząca duże koła napędowe -->
+                <div class="piston-rod"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Dolny pasek informacyjny ze statusem -->
+    <div
+        class="absolute bottom-4 right-6 z-40 text-xs text-slate-400 flex items-center gap-4 bg-slate-900/80 px-4 py-2 rounded-lg border border-slate-800 backdrop-blur-sm">
+        <div class="flex items-center gap-2">
+            <span class="text-slate-300 font-medium">Status:</span>
+            <span id="train-status" class="text-emerald-400 font-semibold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-ping"></span>
+                W trasie (pełna para)
+            </span>
+        </div>
+    </div>
+
+</html>
